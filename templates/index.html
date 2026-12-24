@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChurnGuard AI — Customer Retention Intelligence</title>
+    <style>
+        :root {
+            --bg: #070a13;
+            --card: rgba(17, 24, 39, 0.84);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #8b5cf6;
+            --accent-2: #06b6d4;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --safe: #22c55e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.2), transparent 36%),
+                radial-gradient(circle at 90% 85%, rgba(6, 182, 212, 0.18), transparent 38%),
+                var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+        .shell { max-width: 1200px; margin: 0 auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .badge-icon {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid; place-items: center; font-size: 24px;
+            box-shadow: 0 10px 26px rgba(139, 92, 246, 0.3);
+        }
+        .brand h1 { font-size: 24px; font-weight: 700; }
+        .brand p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+        .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: #cbd5e1;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 8px var(--safe); }
+
+        .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.38);
+        }
+        .section-title {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+            color: var(--muted); margin-bottom: 12px; font-weight: 700;
+        }
+        .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: #e2e8f0;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .chip:hover { background: rgba(139, 92, 246, 0.22); border-color: rgba(139, 92, 246, 0.5); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        .field label { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+        select, input[type="number"] {
+            width: 100%; background: rgba(5, 8, 16, 0.65); border: 1px solid var(--border);
+            color: var(--text); padding: 9px 10px; border-radius: 10px; font-size: 13px; outline: none;
+        }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+        .primary-btn {
+            width: 100%; border: none; border-radius: 12px; padding: 13px 18px;
+            font-size: 15px; font-weight: 700; color: white;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            cursor: pointer;
+        }
+        .primary-btn:hover { opacity: 0.94; }
+
+        .verdict-box {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px; border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .verdict-label { font-size: 26px; font-weight: 800; }
+        .verdict-churn { color: var(--danger); }
+        .verdict-stay { color: var(--safe); }
+
+        .risk-tag { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .risk-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .risk-medium { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .risk-low { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+
+        .bar-wrap { margin-bottom: 18px; }
+        .bar-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
+        .bar-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; display: flex; }
+        .bar-churn { background: linear-gradient(90deg, #f97316, #ef4444); transition: width 0.35s ease; }
+        .bar-stay { background: linear-gradient(90deg, #10b981, #22c55e); transition: width 0.35s ease; }
+
+        .driver-row { display: grid; grid-template-columns: 130px 1fr 60px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+        .driver-track { height: 8px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+        .driver-fill-pos { height: 100%; background: var(--danger); border-radius: 999px; }
+        .driver-fill-neg { height: 100%; background: var(--safe); border-radius: 999px; }
+
+        .recs { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .rec-item {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            padding: 10px 12px; border-radius: 10px; font-size: 13px; color: #e2e8f0;
+        }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="topbar">
+        <div class="brand">
+            <div class="badge-icon">📊</div>
+            <div>
+                <h1>ChurnGuard AI</h1>
+                <p>Customer Churn Risk Prediction &amp; Retention Playbook</p>
+            </div>
+        </div>
+        <div class="pills">
+            <div class="pill"><span class="dot"></span> <span id="infoModel">LogisticRegression</span></div>
+            <div class="pill" id="infoDataset">10,000 Customers</div>
+            <div class="pill" id="infoAcc">81.55% Accuracy</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="section-title">1. Customer Profile</div>
+            <div class="presets">
+                <button class="chip" onclick="applyPreset('high')">🚨 High-Risk Senior</button>
+                <button class="chip" onclick="applyPreset('loyal')">💎 Loyal Active Member</button>
+                <button class="chip" onclick="applyPreset('balanced')">⚖️ Average Profile</button>
+            </div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label>Geography</label>
+                    <select id="geography">
+                        <option value="France">France</option>
+                        <option value="Germany" selected>Germany</option>
+                        <option value="Spain">Spain</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option value="Female" selected>Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Age <span id="ageVal">52</span></label>
+                    <input type="range" id="age" min="18" max="85" value="52" oninput="ageVal.textContent=this.value">
+                </div>
+                <div class="field">
+                    <label>Credit Score <span id="csVal">480</span></label>
+                    <input type="range" id="creditScore" min="350" max="850" value="480" oninput="csVal.textContent=this.value">
+                </div>
+                <div class="field">
+                    <label>Account Balance ($)</label>
+                    <input type="number" id="balance" value="125000" min="0" step="1000">
+                </div>
+                <div class="field">
+                    <label>Estimated Salary ($)</label>
+                    <input type="number" id="salary" value="90000" min="0" step="1000">
+                </div>
+                <div class="field">
+                    <label>Tenure (Years) <span id="tenVal">2</span></label>
+                    <input type="range" id="tenure" min="0" max="10" value="2" oninput="tenVal.textContent=this.value">
+                </div>
+                <div class="field">
+                    <label>Products Held</label>
+                    <select id="numProducts">
+                        <option value="1" selected>1 Product</option>
+                        <option value="2">2 Products</option>
+                        <option value="3">3 Products</option>
+                        <option value="4">4 Products</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Active Member</label>
+                    <select id="isActive">
+                        <option value="0" selected>No (Inactive)</option>
+                        <option value="1">Yes (Active)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Has Credit Card</label>
+                    <select id="hasCard">
+                        <option value="1" selected>Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="predictChurn()">⚡ Predict Churn Risk</button>
+        </div>
+
+        <div class="card">
+            <div class="section-title">2. Risk Assessment</div>
+            <div class="verdict-box">
+                <div>
+                    <div class="verdict-label" id="verdictLabel">--</div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="latencyText">Ready</div>
+                </div>
+                <span class="risk-tag risk-low" id="riskTag">--</span>
+            </div>
+
+            <div class="bar-wrap">
+                <div class="bar-labels">
+                    <span>Churn Risk: <strong id="churnPct">0%</strong></span>
+                    <span>Retention: <strong id="stayPct">0%</strong></span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-churn" id="barChurn" style="width:0%"></div>
+                    <div class="bar-stay" id="barStay" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div class="section-title">Top Risk &amp; Retention Drivers</div>
+            <div id="driversBox" style="margin-bottom:18px;"></div>
+
+            <div class="section-title">AI Retention Playbook</div>
+            <div class="recs" id="recsBox"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function applyPreset(type) {
+    if (type === "high") {
+        geography.value = "Germany"; gender.value = "Female";
+        age.value = 52; ageVal.textContent = "52";
+        creditScore.value = 480; csVal.textContent = "480";
+        balance.value = 125000; salary.value = 90000;
+        tenure.value = 2; tenVal.textContent = "2";
+        numProducts.value = "1"; isActive.value = "0"; hasCard.value = "1";
+    } else if (type === "loyal") {
+        geography.value = "France"; gender.value = "Male";
+        age.value = 31; ageVal.textContent = "31";
+        creditScore.value = 760; csVal.textContent = "760";
+        balance.value = 45000; salary.value = 75000;
+        tenure.value = 8; tenVal.textContent = "8";
+        numProducts.value = "2"; isActive.value = "1"; hasCard.value = "1";
+    } else {
+        geography.value = "Spain"; gender.value = "Male";
+        age.value = 40; ageVal.textContent = "40";
+        creditScore.value = 620; csVal.textContent = "620";
+        balance.value = 60000; salary.value = 55000;
+        tenure.value = 5; tenVal.textContent = "5";
+        numProducts.value = "2"; isActive.value = "1"; hasCard.value = "1";
+    }
+    predictChurn();
+}
+
+async function loadInfo() {
+    try {
+        const res = await fetch("/api/info");
+        if (!res.ok) return;
+        const d = await res.json();
+        infoModel.textContent = d.model_type;
+        infoDataset.textContent = `${d.total_customers.toLocaleString()} Customers (${d.churn_rate}% Churn)`;
+        infoAcc.textContent = `${d.reported_accuracy} Accuracy`;
+    } catch (_) {}
+}
+
+async function predictChurn() {
+    const payload = {
+        geography: geography.value,
+        gender: gender.value,
+        age: parseInt(age.value, 10),
+        credit_score: parseInt(creditScore.value, 10),
+        balance: parseFloat(balance.value),
+        estimated_salary: parseFloat(salary.value),
+        tenure: parseInt(tenure.value, 10),
+        num_products: parseInt(numProducts.value, 10),
+        is_active: parseInt(isActive.value, 10),
+        has_cr_card: parseInt(hasCard.value, 10),
+    };
+
+    const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Prediction error"); return; }
+
+    verdictLabel.textContent = d.prediction;
+    verdictLabel.className = "verdict-label " + (d.will_churn ? "verdict-churn" : "verdict-stay");
+
+    riskTag.textContent = d.risk_tier;
+    riskTag.className = "risk-tag " + (d.risk_tier === "High Risk" ? "risk-high" : d.risk_tier === "Medium Risk" ? "risk-medium" : "risk-low");
+
+    latencyText.textContent = `Scored in ${d.latency_ms} ms`;
+    churnPct.textContent = `${d.churn_probability}%`;
+    stayPct.textContent = `${d.stay_probability}%`;
+    barChurn.style.width = `${d.churn_probability}%`;
+    barStay.style.width = `${d.stay_probability}%`;
+
+    const maxImp = Math.max(...d.top_drivers.map(x => Math.abs(x.impact)), 0.1);
+    driversBox.innerHTML = d.top_drivers.map(x => {
+        const pct = Math.min(100, Math.round((Math.abs(x.impact) / maxImp) * 100));
+        const cls = x.impact >= 0 ? "driver-fill-pos" : "driver-fill-neg";
+        const sign = x.impact >= 0 ? "+" : "";
+        return `
+            <div class="driver-row">
+                <span>${x.feature}</span>
+                <div class="driver-track"><div class="${cls}" style="width:${pct}%"></div></div>
+                <span style="text-align:right;color:var(--muted);">${sign}${x.impact}</span>
+            </div>
+        `;
+    }).join("");
+
+    recsBox.innerHTML = d.recommendations.map(r => `<div class="rec-item">💡 ${r}</div>`).join("");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    loadInfo();
+    predictChurn();
+});
+</script>
+</body>
+</html>

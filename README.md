@@ -1,84 +1,20 @@
-# 📊 Customer Churn Prediction using Machine Learning
+# ChurnGuard AI — Customer Churn Prediction
 
-## 📌 Overview
-This project predicts whether a customer is likely to leave a company (Churn) or continue using its services. The model is built using Logistic Regression and trained on the Customer Churn Modelling dataset.
+An explainable **Customer Churn Risk & Retention Intelligence** web application powered by **Logistic Regression** (`81.55%` accuracy) and Flask.
 
----
+## Project Structure
 
-## 🚀 Features
+- `app.py` — Flask web server and REST API (`/`, `/api/info`, `/api/predict`)
+- `churn_engine.py` — Inference engine with per-feature log-odds impact breakdown and AI retention playbook
+- `train.py` — Standalone Python training script (replaces Jupyter notebook)
+- `templates/index.html` — Interactive ChurnGuard AI web UI
+- `customer_churn_model.pkl`, `scaler.pkl`, `Churn_Modelling.csv` — Model artifacts and dataset
 
-- Data Preprocessing
-- Missing Value Check
-- Label Encoding
-- Feature Scaling
-- Exploratory Data Analysis
-- Correlation Matrix
-- Logistic Regression Model
-- Random Forest Comparison
-- Model Evaluation
-- Confusion Matrix
-- Feature Importance
-- Customer Churn Prediction
-- Model Saving using Joblib
+## Quick Start
 
----
-
-## 🛠️ Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-learn
-- Joblib
-
----
-
-## 📂 Dataset
-
-Customer Churn Modelling Dataset
-
----
-
-## 📈 Results
-
-### Logistic Regression Accuracy
-
-**81.55%**
-
----
-
-## 📁 Project Structure
-
-```
-CUSTOMER_CHURN_PREDICTION/
-│── customer_churn_prediction.ipynb
-│── Churn_Modelling.csv
-│── README.md
-│── requirements.txt
-│── customer_churn_model.pkl
-│── scaler.pkl
+```powershell
+py -3.13 -m pip install -r requirements.txt
+py -3.13 app.py
 ```
 
----
-
-## ▶️ How to Run
-
-```bash
-pip install -r requirements.txt
-```
-
-Run
-
-```bash
-jupyter notebook customer_churn_prediction.ipynb
-```
-
----
-
-## 👨‍💻 Author
-
-**Krishna**
-
-GitHub:
-https://github.com/krishnapal3007
+Open `http://127.0.0.1:5002` in your browser (or press **F5** in VS Code).
